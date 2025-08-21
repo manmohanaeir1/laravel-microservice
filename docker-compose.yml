@@ -1,0 +1,93 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    container_name: kataho-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: rootpass
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-multiple-db.sh:/docker-entrypoint-initdb.d/init-multiple-db.sh
+
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    restart: unless-stopped
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: user_db
+      DB_USERNAME: user
+      DB_PASSWORD: secret
+    depends_on:
+      - postgres
+    ports:
+      - "8001:8000"
+    working_dir: /var/www
+    volumes:
+      - ./user-service:/var/www
+
+  profile-service:
+    build: ./profile-service
+    container_name: profile-service
+    restart: unless-stopped
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: profile_db
+      DB_USERNAME: profile
+      DB_PASSWORD: secret
+    depends_on:
+      - postgres
+    ports:
+      - "8002:8000"
+    working_dir: /var/www
+    volumes:
+      - ./profile-service:/var/www
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    restart: unless-stopped
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: notification_db
+      DB_USERNAME: notification
+      DB_PASSWORD: secret
+    depends_on:
+      - postgres
+    ports:
+      - "8003:8000"
+    working_dir: /var/www
+    volumes:
+      - ./notification-service:/var/www
+
+  chat-service:
+    build: ./chat-service
+    container_name: chat-service
+    restart: unless-stopped
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: chat_db
+      DB_USERNAME: chat
+      DB_PASSWORD: secret
+    depends_on:
+      - postgres
+    ports:
+      - "8004:8000"
+    working_dir: /var/www
+    volumes:
+      - ./chat-service:/var/www
+
+volumes:
+  pgdata:
